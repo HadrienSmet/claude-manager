@@ -15,3 +15,6 @@ data/
 # Env
 .env
 .env.local
+
+# Claude Code (machine-specific)
+.claude/settings.local.json
