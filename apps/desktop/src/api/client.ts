@@ -11,9 +11,15 @@ export class ApiError extends Error {
 }
 
 export const apiFetch = async <T>(path: string, init?: RequestInit): Promise<T> => {
+    // Only declare a JSON body when there is one: Fastify rejects an empty body sent as application/json (400).
+    const headers = new Headers(init?.headers);
+    if (init?.body !== undefined && !headers.has("Content-Type")) {
+        headers.set("Content-Type", "application/json");
+    }
+
     const res = await fetch(`${API_BASE}${path}`, {
         ...init,
-        headers: { "Content-Type": "application/json" },
+        headers,
     });
 
     if (!res.ok) {
