@@ -4,6 +4,8 @@
 
 A desktop app that runs an AI coding agent on a local Git repository, on an isolated branch, and commits nothing until a human has reviewed the diff and approved it.
 
+![Agent task awaiting approval: prompt, summary, files written, proposed commands and diff, with Commit and Reject buttons](docs/images/agent-task-review.jpg)
+
 ## Why
 
 Coding agents are useful, but letting one write straight into a working copy makes changes hard to review and hard to undo. claude-manager puts a human approval step in the middle: each task gets its own branch, the agent's output is shown as a diff, and the commit only happens when you approve it. Git provides the isolation and the history, and a small set of guarded packages limit what the agent can touch.
@@ -107,6 +109,7 @@ The arrows follow the `workspace:*` dependencies declared in each `package.json`
 - **Unpinned SDK.** `@anthropic-ai/sdk` is declared as `"latest"` in [packages/agent-runtime/package.json](packages/agent-runtime/package.json) instead of a fixed version range.
 - **Works on the real working copy.** Tasks check out branches in the registered repository itself (no `git worktree`), so the working tree needs to be clean and only one task should run per repo at a time.
 - **Rejected changes stay on disk.** Rejecting does not revert the files the agent wrote, so you have to clean them up manually.
+- **New files are missing from the diff.** The review diff comes from `git diff`, so files the agent creates (untracked) are listed under "Files written" but their content is not shown.
 - **Agent has no repo context yet.** `runAgent` supports `contextFiles`, but the tasks route does not pass any, so the model only sees the prompt. `commandsToRun` is recorded and displayed, but never executed: the command runner is not wired into the task flow yet.
 - **Symlinks.** The path guard compares resolved paths and does not follow symlinks (`realpath`).
 - **Single-user local storage.** Repositories and tasks are JSON files in `data/` under the API's working directory. There is no database or concurrency control.
