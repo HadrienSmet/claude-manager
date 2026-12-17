@@ -1,5 +1,7 @@
 # claude-manager
 
+[![CI](https://github.com/HadrienSmet/claude-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/HadrienSmet/claude-manager/actions/workflows/ci.yml)
+
 A desktop app that runs an AI coding agent on a local Git repository, on an isolated branch, and commits nothing until a human has reviewed the diff and approved it.
 
 ## Why
@@ -122,7 +124,7 @@ The arrows follow the `workspace:*` dependencies declared in each `package.json`
 
 ```bash
 pnpm install
-pnpm build            # builds packages/* first (apps import their dist/), then the apps
+pnpm -r build         # builds every package in dependency order (apps import the packages' dist/)
 
 pnpm dev:api          # API on http://127.0.0.1:3001
 pnpm --filter @claude-manager/desktop tauri:dev   # desktop window (starts Vite on :1420)
@@ -130,6 +132,8 @@ pnpm --filter @claude-manager/desktop tauri:dev   # desktop window (starts Vite 
 # or, without the native shell: API + Vite dev server in the browser
 pnpm dev
 ```
+
+> **Windows:** the root `build` and `dev` scripts pass `--filter './packages/*'` / `'./apps/*'` with single quotes, which `cmd.exe` does not strip, so they match no project and silently do nothing. Use `pnpm -r build`, and run `pnpm dev:api` and `pnpm dev:desktop` in two terminals instead of `pnpm dev`.
 
 The desktop client calls `http://127.0.0.1:3001` ([apps/desktop/src/api/client.ts](apps/desktop/src/api/client.ts)).
 
@@ -163,7 +167,7 @@ Tests use [Vitest](https://vitest.dev). The repository contains **about 130 test
 There is no root `test` script. Build the packages first (tests import workspace packages from their `dist/`), then run:
 
 ```bash
-pnpm build
+pnpm -r build
 pnpm -r test                                        # every package that defines "test"
 pnpm --filter @claude-manager/api test              # a single package
 ```
@@ -206,3 +210,7 @@ The repository is also used to try out a structured workflow for AI coding agent
 ## Stack
 
 TypeScript everywhere, pnpm workspaces, Tauri 2, React 19, Tailwind CSS 3, Vite 6, i18next, Fastify 5, simple-git, Anthropic TypeScript SDK, Vitest, ESLint, Prettier.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
